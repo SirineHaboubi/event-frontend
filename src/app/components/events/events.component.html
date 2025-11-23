@@ -1,0 +1,188 @@
+<div class="events-container">
+  <div class="header">
+    <h1>🎉 Événements</h1>
+    <button *ngIf="isAdmin" class="btn-create" (click)="openCreateModal()">
+      ➕ Créer un événement
+    </button>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+  <div *ngIf="successMessage" class="success-message">{{ successMessage }}</div>
+
+  <div *ngIf="isLoading" class="loading">Chargement...</div>
+
+  <div *ngIf="!isLoading" class="events-grid">
+    <div *ngFor="let event of events" class="event-card">
+      <div class="event-header">
+        <h2>{{ event.title }}</h2>
+        <span class="event-date">📅 {{ formatDate(event.date) }}</span>
+      </div>
+
+      <div class="event-body">
+        <p class="event-description">{{ event.description }}</p>
+        <div class="event-details">
+          <p>📍 {{ event.location }}</p>
+          <p>👥 {{ getAvailableSpots(event) }} / {{ event.capacity }} places</p>
+        </div>
+      </div>
+
+      <div class="event-footer">
+        <div *ngIf="!isAdmin" class="reserve-section">
+          <div class="seats-row">
+            <label>Places :</label>
+            <input 
+              type="number" 
+              [(ngModel)]="seatsToReserve[event.id]" 
+              min="1" 
+              [max]="getAvailableSpots(event)"
+              class="seats-input">
+          </div>
+          <button 
+            class="btn-reserve" 
+            (click)="reserveEvent(event.id)"
+            [disabled]="isEventFull(event)">
+            {{ isEventFull(event) ? '❌ Complet' : '🎫 Réserver' }}
+          </button>
+        </div>
+
+        <div *ngIf="isAdmin" class="admin-actions">
+          <button class="btn-edit" (click)="openEditModal(event)">✏️ Modifier</button>
+          <button class="btn-participants" (click)="viewParticipants(event)">👥 ({{ event.reservedCount || 0 }})</button>
+          <button class="btn-delete" (click)="openDeleteModal(event)">🗑️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="showCreateModal" class="modal-overlay" (click)="closeCreateModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>➕ Nouvel événement</h2>
+        <button class="btn-close" (click)="closeCreateModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Titre</label>
+          <input type="text" [(ngModel)]="newEvent.title" placeholder="Titre">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea [(ngModel)]="newEvent.description" rows="3" placeholder="Description"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="datetime-local" [(ngModel)]="newEvent.date">
+          </div>
+          <div class="form-group">
+            <label>Lieu</label>
+            <input type="text" [(ngModel)]="newEvent.location" placeholder="Lieu">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Capacité</label>
+          <input type="number" [(ngModel)]="newEvent.capacity" min="1" placeholder="Nombre de places">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeCreateModal()">Annuler</button>
+        <button class="btn-submit" (click)="createEvent()">Créer</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="showEditModal" class="modal-overlay" (click)="closeEditModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>✏️ Modifier</h2>
+        <button class="btn-close" (click)="closeEditModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Titre</label>
+          <input type="text" [(ngModel)]="editEvent.title">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea [(ngModel)]="editEvent.description" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="datetime-local" [(ngModel)]="editEvent.date">
+          </div>
+          <div class="form-group">
+            <label>Lieu</label>
+            <input type="text" [(ngModel)]="editEvent.location">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Capacité</label>
+          <input type="number" [(ngModel)]="editEvent.capacity" min="1">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeEditModal()">Annuler</button>
+        <button class="btn-submit" (click)="updateEvent()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="showParticipantsModal" class="modal-overlay" (click)="closeParticipantsModal()">
+    <div class="modal-content-large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>👥 {{ selectedEventForParticipants?.title }}</h2>
+        <button class="btn-close" (click)="closeParticipantsModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="participants-summary">
+          <div class="summary-item">
+            <span class="label">Réservé</span>
+            <span class="value">{{ totalSeatsReserved }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="label">Capacité</span>
+            <span class="value">{{ selectedEventForParticipants?.capacity }}</span>
+          </div>
+        </div>
+        <table *ngIf="participants.length > 0" class="participants-table">
+          <thead>
+            <tr>
+              <th>Utilisateur</th>
+              <th>Email</th>
+              <th>Places</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of participants">
+              <td>{{ p.username }}</td>
+              <td>{{ p.email }}</td>
+              <td>{{ p.seats || 1 }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="participants.length === 0" class="no-data">Aucun participant</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-submit" (click)="closeParticipantsModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="showDeleteModal" class="modal-overlay" (click)="closeDeleteModal()">
+    <div class="modal-content-small" (click)="$event.stopPropagation()">
+      <div class="modal-header delete-header">
+        <h2>⚠️ Supprimer ?</h2>
+        <button class="btn-close" (click)="closeDeleteModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Supprimer <strong>"{{ eventToDelete?.title }}"</strong> ?</p>
+        <p class="text-muted">Cette action est irréversible.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeDeleteModal()">Annuler</button>
+        <button class="btn-delete-confirm" (click)="confirmDelete()">🗑️ Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>

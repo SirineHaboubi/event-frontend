@@ -1,0 +1,70 @@
+<div class="register-container">
+  <div class="register-card">
+    <h2>📝 Inscription</h2>
+    
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+    
+    <div *ngIf="successMessage" class="success-message">
+      {{ successMessage }}
+    </div>
+    
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input 
+          type="text" 
+          id="username" 
+          [(ngModel)]="user.username" 
+          name="username"
+          placeholder="Choisissez un username"
+          required
+          minlength="3">
+      </div>
+      
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input 
+          type="email" 
+          id="email" 
+          [(ngModel)]="user.email" 
+          name="email"
+          placeholder="Entrez votre email"
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input 
+          type="password" 
+          id="password" 
+          [(ngModel)]="user.password" 
+          name="password"
+          placeholder="Choisissez un mot de passe"
+          required
+          minlength="6">
+      </div>
+      
+      <div class="form-group">
+        <label for="age">Âge</label>
+        <input 
+          type="number" 
+          id="age" 
+          [(ngModel)]="user.age" 
+          name="age"
+          min="13"
+          max="120"
+          required>
+      </div>
+      
+      <button type="submit" [disabled]="isLoading" class="btn-submit">
+        {{ isLoading ? 'Inscription...' : 'S\'inscrire' }}
+      </button>
+    </form>
+    
+    <p class="login-link">
+      Déjà un compte ? <a routerLink="/login">Se connecter</a>
+    </p>
+  </div>
+</div>

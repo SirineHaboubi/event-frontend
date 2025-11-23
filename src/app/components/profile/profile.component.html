@@ -1,0 +1,122 @@
+<div class="profile-container">
+  <div *ngIf="isLoading" class="loading">
+    <p>Chargement du profil...</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+  <div *ngIf="successMessage" class="success-message">{{ successMessage }}</div>
+
+  <div *ngIf="!isLoading && profile" class="profile-content">
+    <div class="profile-header">
+      <div class="profile-avatar">
+        <span class="avatar-icon">👤</span>
+      </div>
+      <div class="profile-title">
+        <h1>{{ profile.username }}</h1>
+        <div class="profile-badges">
+          <span *ngIf="isAdmin()" class="badge badge-admin">👑 Administrateur</span>
+          <span *ngIf="!isAdmin()" class="badge badge-user">👤 Utilisateur</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="section-header">
+        <h2>📋 Informations personnelles</h2>
+        <button *ngIf="!isEditMode" class="btn-edit" (click)="enableEditMode()">
+          ✏️ Modifier
+        </button>
+      </div>
+
+      <div *ngIf="!isEditMode" class="info-grid">
+        <div class="info-card">
+          <div class="info-icon">👤</div>
+          <div class="info-content">
+            <p class="info-label">Nom d'utilisateur</p>
+            <p class="info-value">{{ profile.username }}</p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-icon">📧</div>
+          <div class="info-content">
+            <p class="info-label">Email</p>
+            <p class="info-value">{{ profile.email }}</p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-icon">🎂</div>
+          <div class="info-content">
+            <p class="info-label">Âge</p>
+            <p class="info-value">{{ profile.age }} ans</p>
+          </div>
+        </div>
+
+        
+        
+      </div>
+
+      <div *ngIf="isEditMode" class="edit-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>👤 Nom d'utilisateur</label>
+            <input type="text" [value]="profile.username" disabled class="input-disabled">
+            <p class="form-hint">Le nom d'utilisateur ne peut pas être modifié</p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>📧 Email</label>
+            <input type="email" [(ngModel)]="editEmail" placeholder="Votre email" required>
+          </div>
+
+          <div class="form-group">
+            <label>🎂 Âge</label>
+            <input type="number" [(ngModel)]="editAge" min="1" placeholder="Votre âge" required>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-cancel" (click)="cancelEdit()">
+            ✕ Annuler
+          </button>
+          <button class="btn-save" (click)="saveProfile()">
+            💾 Enregistrer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <h2>📊 Statistiques</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🎫</div>
+          <div class="stat-content">
+            <p class="stat-value">{{ reservationCount }}</p>
+            <p class="stat-label">Réservations</p>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <h2>⚡ Actions rapides</h2>
+      <div class="actions-grid">
+        <a routerLink="/events" class="action-card">
+          <span class="action-icon">🎉</span>
+          <p>Voir les événements</p>
+        </a>
+
+        <a routerLink="/reservations" class="action-card">
+          <span class="action-icon">🎫</span>
+          <p>Mes réservations</p>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

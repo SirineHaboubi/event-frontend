@@ -1,0 +1,116 @@
+.reservations-container {
+  padding: 20px;
+}
+
+.reservations-container h1 {
+  color: #333;
+  margin-bottom: 30px;
+}
+
+.error-message {
+  background: #ffe6e6;
+  color: #d63031;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.loading {
+  text-align: center;
+  padding: 50px;
+  color: #666;
+}
+
+.no-reservations {
+  text-align: center;
+  padding: 50px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.no-reservations p {
+  color: #888;
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+.btn-browse {
+  display: inline-block;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  text-decoration: none;
+  padding: 12px 30px;
+  border-radius: 8px;
+  font-weight: bold;
+  transition: transform 0.3s;
+}
+
+.btn-browse:hover {
+  transform: translateY(-2px);
+}
+
+.reservations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reservation-card {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.3s;
+}
+
+.reservation-card:hover {
+  transform: translateX(5px);
+}
+
+.reservation-info h3 {
+  margin: 0 0 10px 0;
+  color: #333;
+  font-size: 20px;
+}
+
+.event-location,
+.event-date {
+  margin: 5px 0;
+  color: #666;
+}
+
+.reservation-details {
+  text-align: right;
+}
+
+.seats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 15px 25px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.seats-number {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.seats-label {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.reservation-date {
+  color: #888;
+  font-size: 12px;
+  margin: 0;
+}

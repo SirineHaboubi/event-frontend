@@ -1,0 +1,35 @@
+<div class="reservations-container">
+  <h1>🎫 Mes Réservations</h1>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="isLoading" class="loading">
+    <p>Chargement de vos réservations...</p>
+  </div>
+
+  <div *ngIf="!isLoading && reservations.length === 0" class="no-reservations">
+    <p>Vous n'avez pas encore de réservations.</p>
+    <a routerLink="/events" class="btn-browse">Parcourir les événements</a>
+  </div>
+
+  <div *ngIf="!isLoading && reservations.length > 0" class="reservations-list">
+    <div *ngFor="let reservation of reservations" class="reservation-card">
+      <div class="reservation-info">
+        <h3>{{ reservation.event?.title || 'Événement' }}</h3>
+        <p class="event-location">📍 {{ reservation.event?.location }}</p>
+        <p class="event-date">📅 {{ formatDate(reservation.event?.date || '') }}</p>
+      </div>
+      <div class="reservation-details">
+        <div class="seats">
+          <span class="seats-number">{{ reservation.seats }}</span>
+          <span class="seats-label">place(s)</span>
+        </div>
+        <p class="reservation-date">
+          Réservé le {{ formatDate(reservation.reservationDate) }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
